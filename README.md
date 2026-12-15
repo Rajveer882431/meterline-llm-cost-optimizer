@@ -39,4 +39,4 @@ npm run build
 
 ## Live deployment
 
-[Add deployed URL](https://example.com)
+https://meterline-llm-cost-optimizer-nu.vercel.app
