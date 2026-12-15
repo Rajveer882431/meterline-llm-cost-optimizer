@@ -1,8 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getReport } from "@/lib/database";
 
-export const runtime = "edge";
-
 export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> },

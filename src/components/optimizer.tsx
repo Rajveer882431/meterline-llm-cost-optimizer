@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Bot, Check, LoaderCircle, Sparkles } from "lucide-react";
 import { providerModels } from "@/lib/models";
@@ -28,20 +28,28 @@ export default function Optimizer() {
   const [inferred, setInferred] = useState<Record<string, string[]>>({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const hydrated = useRef(false);
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       try {
-        setLines(JSON.parse(saved) as WorkloadLine[]);
+        const parsed = JSON.parse(saved) as WorkloadLine[];
+        queueMicrotask(() => {
+          setLines(parsed);
+          hydrated.current = true;
+        });
       } catch {
         localStorage.removeItem(STORAGE_KEY);
+        hydrated.current = true;
       }
+    } else {
+      hydrated.current = true;
     }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+    if (hydrated.current) localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
   }, [lines]);
 
   function updateLine(id: string, patch: Partial<WorkloadLine>) {
